@@ -139,6 +139,13 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(76px,20vw,118px);li
 .boxgrid .rcard .go{margin-top:9px;width:100%;border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:11px;font-weight:700;font-size:14.5px;padding:9px 4px}
 .boxgrid .rcard .mem{margin-top:9px;font-size:13px;color:#a39c88;padding:9px 0}
 .empty{text-align:center;color:#8a8474;padding:44px 20px;font-size:16px;line-height:2}
+.helpbtn{display:block;margin:14px auto 0;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:10px 26px;font-size:16px;font-weight:700;cursor:pointer}
+.helpbody{max-width:480px;margin:14px auto 0;font-size:15.5px;line-height:1.75;color:#3d392e}
+.helpbody h3{font-family:"Ma Shan Zheng",cursive;font-size:24px;margin:22px 0 6px;color:var(--ink)}
+.helpbody .hcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:9px 0}
+.helpbody .hcard b{font-size:17px}
+.helpbody p{margin:6px 0}
+.helplink{background:none;border:none;color:#7a4a21;font-weight:700;font-size:15px;cursor:pointer;text-decoration:underline;padding:2px}
 .leaf{position:absolute;top:-30px;font-size:22px;pointer-events:none;animation:fall linear forwards;z-index:5}
 @keyframes fall{to{transform:translateY(105dvh) rotate(560deg);opacity:.15}}
 </style>
@@ -166,6 +173,7 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(76px,20vw,118px);li
       </svg>
       <span><span class="bt">打开我的铁皮盒</span><br><span class="bs" id="boxCount">赢下来的老根儿，都收在这里</span></span>
     </button>
+    <button class="helpbtn" id="btnHelp">游戏说明</button>
     <div class="steps"><span>🍂 抽三根</span><i>→</i><span>沤根儿</span><i>→</i><span>田忌赛马 · 三局两胜</span></div>
     <p class="foot">不用联网，不用注册，断了也不记仇。<br>两部手机面对面拔？UWB 版还在路上，先同机玩。</p>
   </section>
@@ -178,12 +186,7 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(76px,20vw,118px);li
     </div>
     <div class="oppchips" id="oppChips"></div>
     <div class="cards" id="drawCards"></div>
-    <div class="legend">
-      <b>沤根儿</b>（每根只能处理一次）：<br>
-      · 不处理 —— 原汁原味，能力 +0，但最耐磨，适合养着连庄<br>
-      · 盐水泡 —— 能力 +10，比较均衡，适合持久拉扯<br>
-      · 臭鞋闷 —— 能力 +18，扛得住猛拽，但磨损最快，怕长拉
-    </div>
+    <div class="legend">每根只能沤一次。哪根干嘛用的、怎么沤，看 <button class="helplink" id="drawHelp">游戏说明</button></div>
     <button class="primary" id="drawGo">就这三根，开拔</button>
     <button class="ghost" id="drawAgain">不顺眼，重新捡三片（只能换一次）</button>
   </section>
@@ -243,6 +246,30 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(76px,20vw,118px);li
       <div><h2>铁皮盒</h2><div class="sub">赢下来的老根儿，和断掉的纪念</div></div>
     </div>
     <div id="boxBody"></div>
+  </section>
+
+  <!-- HELP -->
+  <section class="screen" id="scr-help">
+    <div class="head">
+      <button class="back" id="helpBack" aria-label="返回">←</button>
+      <div><h2>游戏说明</h2><div class="sub">三根叶柄，各有各的脾气</div></div>
+    </div>
+    <div class="helpbody">
+      <h3>先说三根</h3>
+      <div class="hcard"><b style="color:#7a9a4e">嫩根</b> —— 最好抽，十次里五六次是它。<br>力气小一点，胜在韧，拉久了不容易断。适合先上场试探，输了也不心疼。</div>
+      <div class="hcard"><b style="color:#c08a3e">普通根</b> —— 抽到它的机会大概四成。<br>力气和韧性都在中间，不偏科。适合稳稳打一局，持久拉扯。</div>
+      <div class="hcard"><b style="color:#7a4a21">老根儿</b> —— 最难遇，二十次才碰上一根。<br>力气最大，猛拽最扛得住，就是有点脆，长拉容易崩。适合压阵，一局定胜负。</div>
+      <h3>沤根儿</h3>
+      <p>抽完三根，每根可以处理一次，只能选一种：</p>
+      <p>· <b>不处理</b> —— 原汁原味，不加力气，但最耐磨，想养着连庄就选它。<br>
+      · <b>盐水泡</b> —— 力气涨一点，比较均衡，适合慢慢拉。<br>
+      · <b>臭鞋闷</b> —— 力气涨得最多，扛得住猛拽，但磨损最快，怕长拉。</p>
+      <h3>怎么打</h3>
+      <p>三局两胜，每根只能上场一次。对面派哪根你不知道，这就是田忌赛马：先拿嫩根试探，还是老根儿直接压阵，你自己掂量。</p>
+      <p>拉的时候有三种：<b>慢慢拉</b>是试探，感受它绷得多紧；<b>猛地拉</b>是突袭，对面吃亏，自己也承风险；<b>松一点</b>是卸力，等对面先发力。也可以直接拖着叶柄往自己这边拽，拔得越用力，古筝声越响。</p>
+      <p>赢下来的老根儿收进铁皮盒，下次还能拿它出战。断了的也留着，算个纪念。</p>
+      <button class="primary" id="helpGo">知道了，去拔</button>
+    </div>
   </section>
 
 </div>
@@ -724,6 +751,14 @@ document.querySelectorAll("[data-home]").forEach(function(b){
   b.onclick=function(){battle=null;updateBoxCount();show("scr-home")};
 });
 updateBoxCount();
+
+/* ---------- help ---------- */
+var helpFrom="scr-home";
+function openHelp(from){helpFrom=from;show("scr-help")}
+$("btnHelp").onclick=function(){popSnd();openHelp("scr-home")};
+$("drawHelp").onclick=function(){popSnd();openHelp("scr-draw")};
+$("helpBack").onclick=function(){show(helpFrom)};
+$("helpGo").onclick=function(){show(helpFrom)};
 })();
 </script>
 </body>
