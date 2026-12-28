@@ -74,7 +74,7 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(64px,17vw,118px);li
 .note b{color:var(--ink)}
 
 /* ---------- draw / treat ---------- */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .rcard{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 8px 10px;text-align:center;position:relative}
 .rcard.rare{border-color:var(--gold);box-shadow:0 0 0 3px #f7ead0}
 .rcard svg{display:block;margin:8px auto 2px}
@@ -96,15 +96,20 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(64px,17vw,118px);li
 .legend b{color:#5c5747}
 
 /* ---------- pick ---------- */
-#scr-pick .head h2{white-space:nowrap;font-size:38px}
-.picknote{font-size:16px;color:#5c5747;margin:10px 2px 0;line-height:1.6}
+#scr-pick .head{position:relative;justify-content:center;text-align:center}
+#scr-pick .head .back{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+#scr-pick .head h2{white-space:nowrap;font-size:38px;text-align:center}
+.picknote{font-size:clamp(14px,4.3vw,16px);color:#5c5747;margin:12px 0 0;line-height:1.5;text-align:center;white-space:nowrap}
 .picknote b{color:var(--ink)}
 .picknote .opp{display:block;font-size:13.5px;color:#8a8474;margin-top:2px}
-.pickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.pickgrid .rcard{cursor:pointer;transition:transform .12s,border-color .12s;font-family:inherit}
+.pickgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px;width:100%}
+.pickgrid .rcard{cursor:pointer;transition:transform .12s,border-color .12s;font-family:inherit;min-width:0;width:100%;padding:10px 4px 9px;overflow:hidden}
 .pickgrid .rcard:active{transform:scale(.97)}
 .pickgrid .rcard.used{opacity:.38;cursor:default}
-.pickgrid .rcard .go{margin-top:8px;font-size:13px;font-weight:700;color:var(--red);white-space:nowrap}
+.pickgrid .rcard svg{max-width:100%;height:auto}
+.pickgrid .rcard .rtype{font-size:14px;white-space:nowrap}
+.pickgrid .rcard .rab{width:46px;font-size:17px;padding:4px 0}
+.pickgrid .rcard .go{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--red);white-space:nowrap}
 .pickgrid .rcard.used .go{color:#a39c88}
 
 /* ---------- battle ---------- */
@@ -251,7 +256,7 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(64px,17vw,118px);li
   <section class="screen" id="scr-pick">
     <div class="head">
       <button class="back" data-home aria-label="回首页">←</button>
-      <div><h2 id="pickTitle">第1局</h2></div>
+      <div><h2 id="pickTitle">第一局</h2></div>
     </div>
     <div class="picknote" id="pickNote"></div>
     <div class="pickgrid" id="pickCards"></div>
@@ -668,7 +673,7 @@ function beginPick(){
 }
 function renderPick(){
   var p=players[pickTurn],opp=players[1-pickTurn];
-  $("pickTitle").textContent="第"+round+"局";
+  $("pickTitle").textContent="第"+(["一","二","三"][round-1]||round)+"局";
   if(mode==="solo"){
     var left=opp.queue.filter(function(i){return !opp.roots[i].used}).map(function(i){return TYPES[opp.roots[i].type].name});
     $("pickNote").innerHTML="<b>你</b>，挑一根这局出战。<span class=\"opp\">对方还剩："+left.join("、")+"</span>";
@@ -678,7 +683,7 @@ function renderPick(){
   $("pickCards").innerHTML=p.roots.map(function(r,i){
     var t=TYPES[r.type];
     return '<button class="rcard'+(r.type==="old"?" rare":"")+(r.used?" used":"")+'" data-pick="'+i+'" '+(r.used?"disabled":"")+'>'
-      +stemSVG(r,84)
+      +stemSVG(r,68)
       +"<div class=\"rtype\">"+t.name+"</div>"
       +'<div class="rab '+r.treat+'">'+ability(r)+"</div>"
       +'<div class="go">'+(r.used?(r.broken?"断了":"已上过场"):"派它上场 →")+"</div></button>";
