@@ -305,7 +305,7 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(64px,17vw,118px);li
   <section class="screen" id="scr-help">
     <div class="head">
       <button class="back" id="helpBack" aria-label="返回">←</button>
-      <div><h2>游戏说明</h2><div class="sub">就三步，点开看细的</div></div>
+      <div><h2>游戏说明</h2></div>
     </div>
     <div class="helpindex">
       <button class="btn" data-help="draw"><span><span class="hn">抽三根</span><small>在叶子堆里摸一把，摸出三根——嫩根、普通根、老根儿，各有各的脾气。</small></span><span class="arr">→</span></button>
@@ -1011,7 +1011,7 @@ $("btnHelp").onclick=function(){popSnd();openHelp("scr-home")};
 
 $("helpBack").onclick=function(){show(helpFrom)};
 $("helpGo").onclick=function(){show(helpFrom)};
-var HELP_TITLES={draw:["抽三根","三根叶柄，各有各的脾气"],treat:["沤根儿","两次机会，第三根不处理"],race:["田忌赛马","三局两胜，先派谁你说了算"]};
+var HELP_TITLES={draw:["抽三根","老根、嫩根、普通根，三根各有各的脾气"],treat:["沤根儿","两次机会，第三根不处理"],race:["田忌赛马","三局两胜，先派谁你说了算"]};
 document.querySelectorAll("[data-help]").forEach(function(b){
   b.onclick=function(){
     popSnd();
