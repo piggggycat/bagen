@@ -148,6 +148,29 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(76px,20vw,118px);li
 .helplink{background:none;border:none;color:#7a4a21;font-weight:700;font-size:15px;cursor:pointer;text-decoration:underline;padding:2px}
 .leaf{position:absolute;top:-30px;font-size:22px;pointer-events:none;animation:fall linear forwards;z-index:5}
 @keyframes fall{to{transform:translateY(105dvh) rotate(560deg);opacity:.15}}
+
+/* ---------- leaf pile / treat drag ---------- */
+#scr-leaf{padding:0;position:relative;height:100dvh;overflow:hidden;background:linear-gradient(160deg,#e9dfc2,#d9c491 55%,#c8ab6d)}
+#leafPile{position:absolute;inset:0;cursor:pointer}
+.poplar{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(80,55,10,.35))}
+.leafhead{position:absolute;top:0;left:0;right:0;padding:18px 20px;text-align:center;pointer-events:none;z-index:3}
+.leafhead h2{font-family:"Ma Shan Zheng",cursive;font-weight:400;font-size:52px;margin:0;color:#3d2c10;text-shadow:0 2px 0 rgba(255,248,225,.8)}
+.leafhead .sub{color:#5c4a22;font-size:15px;margin-top:2px;text-shadow:0 1px 0 rgba(255,248,225,.8)}
+#grabBar{position:absolute;z-index:6;transform:translate(-50%,-130%);background:#fffefb;border:2.5px solid var(--ink);border-radius:999px;padding:12px 42px;font-family:"Ma Shan Zheng",cursive;font-size:30px;box-shadow:0 8px 24px rgba(60,40,5,.35);display:none;animation:pop .25s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:translate(-50%,-130%) scale(.6);opacity:0}to{transform:translate(-50%,-130%) scale(1);opacity:1}}
+.grabbed{position:absolute;z-index:7;pointer-events:none;transition:all .85s cubic-bezier(.25,1.2,.4,1);filter:drop-shadow(0 10px 14px rgba(80,55,10,.4))}
+.dragcard{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dragcard.sel{border-color:var(--red);box-shadow:0 0 0 3px #f6ddd6}
+.dragcard .treatbadge{margin-top:7px;font-size:13px;font-weight:700;border-radius:999px;padding:4px 6px;background:var(--soft);color:#6b6656}
+.dragcard .treatbadge.salt{background:#dcebf2;color:#2c5a72}
+.dragcard .treatbadge.shoe{background:#e6ddc8;color:#5c4a22}
+#dragGhost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg);filter:drop-shadow(0 14px 18px rgba(60,40,5,.35))}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.zone{background:#fff;border:2.5px dashed #cfc8b2;border-radius:20px;padding:14px 8px 12px;text-align:center;position:relative;transition:all .15s;min-height:196px}
+.zone.hot{border-color:var(--red);background:#fdf3ee;transform:scale(1.03)}
+.zone .zname{font-family:"Ma Shan Zheng",cursive;font-size:34px;line-height:1.1}
+.zone .zdesc{font-size:13px;color:#8a8474;margin-top:2px}
+.zone .zstems{position:absolute;top:6px;left:0;right:0;display:flex;justify-content:center;gap:2px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -178,17 +201,26 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(76px,20vw,118px);li
     <p class="foot">不用联网，不用注册，断了也不记仇。<br>两部手机面对面拔？UWB 版还在路上，先同机玩。</p>
   </section>
 
+
+  <!-- LEAF PILE -->
+  <section class="screen" id="scr-leaf">
+    <div id="leafPile" aria-label="一大片杨树叶，点一处摸一把"></div>
+    <div class="leafhead"><h2 id="leafTitle">找三根儿</h2><div class="sub">满地杨树叶，闭着眼，点一处</div></div>
+    <button id="grabBar">摸一把</button>
+  </section>
+
   <!-- DRAW -->
   <section class="screen" id="scr-draw">
     <div class="head">
       <button class="back" data-home aria-label="回首页">←</button>
-      <div><h2 id="drawTitle">挑三根</h2><div class="sub" id="drawSub">在一堆杨树叶里，随便捡了三片</div></div>
+      <div><h2 id="drawTitle">拾掇一下</h2><div class="sub" id="drawSub">拖进碗里或鞋里，给根儿加 buff</div></div>
     </div>
     <div class="oppchips" id="oppChips"></div>
     <div class="cards" id="drawCards"></div>
+    <div class="zones" id="treatZones"></div>
     <div class="legend">每根只能沤一次。哪根干嘛用的、怎么沤，看 <button class="helplink" id="drawHelp">游戏说明</button></div>
-    <button class="primary" id="drawGo">就这三根，开拔</button>
-    <button class="ghost" id="drawAgain">不顺眼，重新捡三片（只能换一次）</button>
+    <button class="primary" id="drawGo">准备好了</button>
+    <button class="ghost" id="drawAgain">不顺眼，回去再摸一把（只能换一次）</button>
   </section>
 
   <!-- PICK -->
@@ -315,6 +347,53 @@ function creak(intensity,side,style){
 }
 function snapSnd(){if(!soundOn)return;var c=audio();if(!c)return;gzPluck(gzFreq(-5),1,c.currentTime,1);gzPluck(gzFreq(10),.9,c.currentTime+.02,1);for(var q=0;q<5;q++)gzPluck(gzFreq(8-q*2),.55,c.currentTime+.06+q*.05,1);gzStep=[0,2];var len=c.sampleRate*.16,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);var s=c.createBufferSource();s.buffer=buf;var f=c.createBiquadFilter();f.type="highpass";f.frequency.value=900;var g=c.createGain();g.gain.value=.5;s.connect(f).connect(g).connect(c.destination);s.start();if(navigator.vibrate)navigator.vibrate([60,40,90])}
 function popSnd(){if(!soundOn)return;var c=audio();if(!c)return;var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(520,c.currentTime);o.frequency.exponentialRampToValueAtTime(880,c.currentTime+.12);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.16);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.17)}
+
+/* leaf rustle: filtered noise + crackles */
+var rustleNodes=null,rustleLevel=0,rustleTimer=null;
+function rustleStart(){
+  if(!soundOn)return null;
+  var c=audio();if(!c)return null;
+  if(rustleNodes)return rustleNodes;
+  var len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0),last=0;
+  for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+0.28*w)/1.28;d[i]=last*2.6+(Math.random()<0.0015?(Math.random()*2-1)*0.9:0)}
+  var src=c.createBufferSource();src.buffer=buf;src.loop=true;
+  var bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=2600;bp.Q.value=0.55;
+  var hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=900;
+  var g=c.createGain();g.gain.value=0;
+  src.connect(bp).connect(hp).connect(g).connect(c.destination);src.start();
+  rustleNodes={src:src,g:g,bp:bp};
+  return rustleNodes;
+}
+function rustle(speed){
+  if(!soundOn)return;
+  var n=rustleStart();if(!n)return;
+  var c=actx,t=c.currentTime;
+  var target=Math.min(0.55,0.06+speed*0.0016);
+  n.g.gain.cancelScheduledValues(t);
+  n.g.gain.setTargetAtTime(target,t,0.045);
+  n.bp.frequency.setTargetAtTime(2100+Math.min(2400,speed*7),t,0.06);
+  rustleLevel=target;window.__rustleLevel=target;window.__rustleOn=true;
+  if(Math.random()<0.55)crackle(Math.min(1,speed/260));
+  clearTimeout(rustleTimer);
+  rustleTimer=setTimeout(function(){
+    if(rustleNodes)rustleNodes.g.gain.setTargetAtTime(0,actx.currentTime,0.16);
+    rustleLevel=0;
+  },190);
+}
+function crackle(vol){
+  if(!soundOn)return;var c=audio();if(!c)return;
+  var len=c.sampleRate*0.045,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6);
+  var src=c.createBufferSource();src.buffer=buf;
+  var f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=3200+Math.random()*2600;f.Q.value=1.1;
+  var g=c.createGain();g.gain.value=0.10+0.30*(vol||0.5);
+  src.connect(f).connect(g).connect(c.destination);src.start();
+}
+function grabRustle(){
+  if(!soundOn)return;rustle(420);
+  for(var i=0;i<9;i++)(function(k){setTimeout(function(){crackle(1)},k*55+Math.random()*40)})(i);
+  setTimeout(function(){rustle(300)},260);
+}
 $("soundBtn").onclick=function(){soundOn=!soundOn;this.textContent="声音："+(soundOn?"开":"关");if(soundOn)popSnd()};
 
 /* ---------- roots ---------- */
@@ -362,41 +441,171 @@ function beginDraw(){
   }
   var p=players[drawTurn];
   if(p.isAI){p.roots=[drawRoot(),drawRoot(),drawRoot()];p.roots.forEach(function(r){r.treat=pick(["none","salt","salt","shoe"]);r.treated=true});p.queue=shuffle([0,1,2]);drawTurn++;beginDraw();return}
-  if(drawTurn===0&&pendingBox){p.roots=[pendingBox,drawRoot(),drawRoot()]}
-  else if(!p.roots.length){p.roots=[drawRoot(),drawRoot(),drawRoot()]}
-  renderDraw();
+  if(p.roots.length){renderDraw();return}
+  showLeafPile();
 }
+function leafSVG(color,size){
+  return '<svg class="poplar" width="'+size+'" height="'+(size*1.25)+'" viewBox="0 0 80 100" aria-hidden="true">'
+   +'<path d="M40 4 C58 14 70 30 68 48 C66 66 54 78 41 82 C28 78 15 66 13 48 C11 30 23 14 40 4 Z" fill="'+color+'" stroke="rgba(90,60,15,.45)" stroke-width="1.6"/>'
+   +'<path d="M40 8 L40 80 M40 30 L56 20 M40 30 L24 20 M40 50 L58 40 M40 50 L22 40 M40 68 L54 60 M40 68 L26 60" stroke="rgba(90,60,15,.4)" stroke-width="1.4" fill="none"/>'
+   +'<path d="M40 80 C40 88 39 94 37 99" stroke="#7a5a28" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+}
+var grabPoint=null;
+function showLeafPile(){
+  var pile=$("leafPile");pile.innerHTML="";
+  var colors=["#d9a441","#c98a2e","#a8a04a","#7a9a4e","#b5722f","#e0bc62","#8f7a35","#c2b280"];
+  for(var i=0;i<110;i++){
+    var d=document.createElement("div");
+    var size=ri(64,138);
+    d.innerHTML=leafSVG(pick(colors),size);
+    var el=d.firstChild;
+    el.style.left=ri(-6,94)+"%";el.style.top=ri(-4,94)+"%";
+    el.style.transform="rotate("+ri(0,359)+"deg)";
+    el.style.opacity=(0.82+Math.random()*0.18).toFixed(2);
+    pile.appendChild(el);
+  }
+  $("leafTitle").textContent=mode==="friend"?(drawTurn===0?"下方玩家 · 找三根儿":"上方玩家 · 找三根儿"):"找三根儿";
+  $("grabBar").style.display="none";grabPoint=null;
+  show("scr-leaf");
+}
+$("leafPile").addEventListener("pointerdown",function(e){
+  var r=$("scr-leaf").getBoundingClientRect();
+  var x=Math.min(Math.max(e.clientX-r.left,90),r.width-90);
+  var y=Math.min(Math.max(e.clientY-r.top,110),r.height-60);
+  grabPoint={x:x,y:y};
+  var bar=$("grabBar");bar.style.left=x+"px";bar.style.top=y+"px";bar.style.display="block";
+  popSnd();
+});
+
+var lastLeafPos=null,lastLeafT=0;
+$("leafPile").addEventListener("pointermove",function(e){
+  var now=performance.now();
+  if(lastLeafPos){
+    var dt=Math.max(16,now-lastLeafT);
+    var dist=Math.hypot(e.clientX-lastLeafPos.x,e.clientY-lastLeafPos.y);
+    var speed=dist/dt*1000;
+    if(dist>3)rustle(e.buttons?speed:speed*0.55);
+  }
+  lastLeafPos={x:e.clientX,y:e.clientY};lastLeafT=now;
+});
+$("grabBar").onclick=function(){
+  grabRustle();
+  if(!grabPoint)return;
+  var pile=$("leafPile"),r=$("scr-leaf").getBoundingClientRect();
+  $("grabBar").style.display="none";
+  var colors=["#d9a441","#a8a04a","#b5722f"];
+  for(var i=0;i<3;i++){
+    var d=document.createElement("div");d.className="grabbed";
+    d.innerHTML=leafSVG(colors[i],120);
+    d.style.left=(grabPoint.x-48)+"px";d.style.top=(grabPoint.y-60)+"px";
+    pile.appendChild(d);
+    (function(el,idx){requestAnimationFrame(function(){
+      el.style.left=(r.width*(0.18+idx*0.32)-48)+"px";
+      el.style.top=(r.height*0.42)+"px";
+      el.style.transform="rotate("+(-14+idx*14)+"deg) scale(1.25)";
+    })})(d,i);
+  }
+  popSnd();if(navigator.vibrate)navigator.vibrate(40);
+  setTimeout(function(){
+    var p=players[drawTurn];
+    if(drawTurn===0&&pendingBox){p.roots=[pendingBox,drawRoot(),drawRoot()]}
+    else{p.roots=[drawRoot(),drawRoot(),drawRoot()]}
+    renderDraw();
+  },950);
+};
+function zoneSVG(kind){
+  if(kind==="salt")return '<svg width="150" height="96" viewBox="0 0 150 96" aria-hidden="true"><ellipse cx="75" cy="34" rx="66" ry="17" fill="#f4f7f5" stroke="#b9c4c0" stroke-width="2.5"/><ellipse cx="75" cy="34" rx="54" ry="12" fill="#dfeeea"/><path d="M9 34 C14 66 38 84 75 84 C112 84 136 66 141 34 C120 46 30 46 9 34Z" fill="#fdfcf8" stroke="#b9c4c0" stroke-width="2.5"/><circle cx="42" cy="58" r="6" fill="#c96a8a" opacity=".75"/><circle cx="75" cy="66" r="7" fill="#c96a8a" opacity=".75"/><circle cx="108" cy="58" r="6" fill="#c96a8a" opacity=".75"/><path d="M52 84 h46 l-5 8 h-36Z" fill="#e8e2d2" stroke="#b9c4c0" stroke-width="2"/></svg>';
+  return '<svg width="160" height="96" viewBox="0 0 160 96" aria-hidden="true"><path d="M38 14 C34 40 36 58 30 74 L128 74 C142 74 150 66 146 56 C142 46 120 44 104 38 C88 32 76 18 68 10 C58 4 42 4 38 14Z" fill="#6b7048" stroke="#454a2c" stroke-width="2.5"/><path d="M28 74 h120 v12 h-120Z" fill="#3c3a33"/><path d="M58 26 l22 8 M52 38 l24 8 M48 50 l24 7" stroke="#d8d2b8" stroke-width="4" stroke-linecap="round"/><ellipse cx="128" cy="60" rx="18" ry="12" fill="#55583e"/></svg>';
+}
+var selRoot=-1;
 function renderDraw(){
   var p=players[drawTurn];
-  $("drawTitle").textContent=mode==="friend"?(drawTurn===0?"下方玩家 · 挑三根":"上方玩家 · 挑三根"):"挑三根";
-  $("drawSub").textContent="在一堆杨树叶里，随便捡了三片 —— 嫩根好抽，老根难遇（5%）";
+  selRoot=-1;
+  $("drawTitle").textContent=mode==="friend"?(drawTurn===0?"下方玩家 · 拾掇一下":"上方玩家 · 拾掇一下"):"拾掇一下";
+  $("drawSub").textContent="拖进碗里或鞋里，给根儿加 buff。不拖，就是原汁原味";
   var opp=players[1-drawTurn];
   if(mode==="solo"){
-    $("oppChips").innerHTML="<span>街头根儿王也抽了三根（出场顺序保密）：</span>"+opp.roots.map(function(r){return '<span class="chip">'+TYPES[r.type].name+"</span>"}).join("");
+    $("oppChips").innerHTML="<span>街头根儿王也摸了三根（出场顺序保密）：</span>"+opp.roots.map(function(r){return '<span class="chip">'+TYPES[r.type].name+"</span>"}).join("");
   }else{$("oppChips").innerHTML="<span>三员大将，一根只能上一局。想想田忌赛马：谁先上，谁压阵？</span>"}
   $("drawCards").innerHTML=p.roots.map(function(r,i){
-    var t=TYPES[r.type];
-    var treats=Object.keys(TREATS).map(function(k){
-      var tr=TREATS[k];
-      return '<button data-treat="'+k+'" data-i="'+i+'" class="'+(r.treat===k?"sel":"")+'" '+(r.treated&&r.fromBox?"disabled":"")+">"+tr.name+"<small>"+tr.desc+"</small></button>";
-    }).join("");
-    return '<div class="rcard'+(r.type==="old"?" rare":"")+'"><span class="tag">'+(r.type==="old"?"老根儿！":t.tag)+"</span>"
+    var t=TYPES[r.type],tr=TREATS[r.treat];
+    var badge=r.treat==="none"?"不处理 · 能力 "+ability(r):tr.name+" +"+tr.bonus+" · 能力 "+ability(r);
+    return '<div class="rcard dragcard'+(r.type==="old"?" rare":"")+'" data-root="'+i+'"><span class="tag">'+(r.type==="old"?"老根儿！":t.tag)+"</span>"
       +stemSVG(r,104)
       +'<div class="rname">'+r.name+'</div><div class="rtype">'+t.name+(r.fromBox?" · 铁皮盒老将":"")+(r.wins?" · 赢过 "+r.wins+" 场":"")+"</div>"
-      +'<div class="rab">能力 <b>'+ability(r)+"</b></div>"
-      +'<div class="treats">'+treats+"</div></div>";
+      +'<div class="treatbadge '+r.treat+'">'+badge+"</div></div>";
   }).join("");
-  document.querySelectorAll("[data-treat]").forEach(function(b){
-    b.onclick=function(){var r=p.roots[+b.dataset.i];r.treat=b.dataset.treat;popSnd();renderDraw()};
-  });
-  $("drawGo").textContent=mode==="friend"&&drawTurn===0?"就这三根，换上方玩家挑":"就这三根，开拔";
+  $("treatZones").innerHTML=["salt","shoe"].map(function(k){
+    var tr=TREATS[k];
+    var stems=p.roots.filter(function(r){return r.treat===k}).map(function(r){return stemSVG(r,54)}).join("");
+    return '<div class="zone" data-zone="'+k+'"><div class="zstems">'+stems+'</div>'+zoneSVG(k)
+      +'<div class="zname">'+(k==="salt"?"盐水":"臭鞋")+'</div><div class="zdesc">'+tr.name+" +"+tr.bonus+" · "+tr.desc.split("· ")[1]+"</div></div>";
+  }).join("");
+  bindDrag(p);
+  $("drawGo").textContent=mode==="friend"&&drawTurn===0?"准备好了，换上方玩家":"准备好了";
   $("drawAgain").style.display=rerolled?"none":"block";
   show("scr-draw");
 }
+function bindDrag(p){
+  document.querySelectorAll("[data-root]").forEach(function(card){
+    card.addEventListener("pointerdown",function(e){
+      var i=+card.dataset.root,r=p.roots[i];
+      if(r.fromBox&&r.treated)return;
+      e.preventDefault();
+      var startX=e.clientX,startY=e.clientY,moved=false,ghost=null;
+      function move(ev){
+        if(!moved&&Math.hypot(ev.clientX-startX,ev.clientY-startY)>9){
+          moved=true;
+          ghost=document.createElement("div");ghost.id="dragGhost";ghost.innerHTML=stemSVG(r,120);
+          document.body.appendChild(ghost);
+          card.style.opacity=".35";
+        }
+        if(ghost){
+          ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+          document.querySelectorAll(".zone").forEach(function(z){
+            var b=z.getBoundingClientRect();
+            z.classList.toggle("hot",ev.clientX>b.left&&ev.clientX<b.right&&ev.clientY>b.top&&ev.clientY<b.bottom);
+          });
+        }
+      }
+      function up(ev){
+        document.removeEventListener("pointermove",move);
+        document.removeEventListener("pointerup",up);
+        card.style.opacity="";
+        if(ghost)ghost.remove();
+        document.querySelectorAll(".zone").forEach(function(z){z.classList.remove("hot")});
+        if(!moved){
+          selRoot=(selRoot===i?-1:i);
+          document.querySelectorAll("[data-root]").forEach(function(c){c.classList.toggle("sel",+c.dataset.root===selRoot)});
+          return;
+        }
+        var zone=null;
+        document.querySelectorAll(".zone").forEach(function(z){
+          var b=z.getBoundingClientRect();
+          if(ev.clientX>b.left&&ev.clientX<b.right&&ev.clientY>b.top&&ev.clientY<b.bottom)zone=z.dataset.zone;
+        });
+        r.treat=zone||"none";
+        popSnd();if(navigator.vibrate)navigator.vibrate(30);
+        renderDraw();
+      }
+      document.addEventListener("pointermove",move);
+      document.addEventListener("pointerup",up);
+    });
+  });
+  document.querySelectorAll(".zone").forEach(function(z){
+    z.addEventListener("pointerdown",function(){
+      if(selRoot<0)return;
+      var r=p.roots[selRoot];
+      if(r.fromBox&&r.treated)return;
+      r.treat=z.dataset.zone;popSnd();renderDraw();
+    });
+  });
+}
 $("drawAgain").onclick=function(){
   var p=players[drawTurn];
-  p.roots=p.roots.map(function(r){return r.fromBox?r:drawRoot()});
-  rerolled=true;popSnd();renderDraw();
+  p.roots=p.roots.filter(function(r){return r.fromBox});
+  if(p.roots.length){p.roots=[]}
+  rerolled=true;popSnd();showLeafPile();
 };
 $("drawGo").onclick=function(){
   var p=players[drawTurn];
