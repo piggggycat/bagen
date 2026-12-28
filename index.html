@@ -310,8 +310,7 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(64px,17vw,118px);li
     <div class="helpindex">
       <button class="btn" data-help="draw"><span><span class="hn">抽三根</span><small>在叶子堆里摸一把，摸出三根——嫩根、普通根、老根儿，各有各的脾气。</small></span><span class="arr">→</span></button>
       <button class="btn" data-help="treat"><span><span class="hn">沤根儿</span><small>三根只有两次处理机会：盐水一根、臭鞋一根，第三根不处理。</small></span><span class="arr">→</span></button>
-      <button class="btn" data-help="race"><span><span class="hn">田忌赛马</span><small>三局两胜，每根只上一局。先派谁上、谁压阵，你自己掂量。</small></span><span class="arr">→</span></button>
-      <button class="primary" id="helpGo">知道了，去拔</button>
+      <button class="btn" data-help="race"><span><span class="hn">田忌赛马</span><small>三局两胜，每根只上一局。</small></span><span class="arr">→</span></button>
     </div>
   </section>
 
@@ -327,7 +326,7 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(64px,17vw,118px);li
       <div class="hcard"><b style="color:#7a9a4e">嫩根</b> —— 最好抽，十次里五六次是它。<br>力气小一点，胜在韧，拉久了不容易断。适合先上场试探，输了也不心疼。</div>
       <div class="hcard"><b style="color:#c08a3e">普通根</b> —— 抽到它的机会大概四成。<br>力气和韧性都在中间，不偏科。适合稳稳打一局，持久拉扯。</div>
       <div class="hcard"><b style="color:#7a4a21">老根儿</b> —— 最难遇，二十次才碰上一根。<br>力气最大，猛拽最扛得住，就是有点脆，长拉容易崩。适合压阵，一局定胜负。</div>
-      <p>摸到的三根不顺眼，可以回去再摸一把，但只能换一次。</p>
+      <p style="text-align:center">摸到的三根不顺眼，可以回去再摸一把，但只能换一次。</p>
       </div>
       <div data-hd="treat">
       <p>三根一共只有两次处理机会：盐水一次、臭鞋一次，第三根完全不处理。碗里鞋里各只能放一根，想换就先把里面的拖出来。</p>
@@ -337,7 +336,7 @@ h1.title{font-family:"Ma Shan Zheng",cursive;font-size:clamp(64px,17vw,118px);li
       <p>把根儿拖进盐水碗或臭鞋里松手，就沤上了；拖出来，就是不处理。</p>
       </div>
       <div data-hd="race">
-      <p>三局两胜，每根只能上场一次。对面派哪根你不知道，这就是田忌赛马：先拿嫩根试探，还是老根儿直接压阵，你自己掂量。</p>
+      <p>三局两胜，每根只能上一次。对面派哪根，猜不到。</p>
       <p>拉的时候有三种：<b>慢慢拉</b>是试探，感受它绷得多紧；<b>猛地拉</b>是突袭，对面吃亏，自己也承风险；<b>松一点</b>是卸力，等对面先发力。也可以直接拖着叶柄往自己这边拽，拔得越用力，古筝声越响。</p>
       <p>赢下来的老根儿收进铁盒，下次还能拿它出战。断了的也留着，算个纪念。</p>
       </div>
@@ -1010,14 +1009,13 @@ function openHelp(from){helpFrom=from;show("scr-help")}
 $("btnHelp").onclick=function(){popSnd();openHelp("scr-home")};
 
 $("helpBack").onclick=function(){show(helpFrom)};
-$("helpGo").onclick=function(){show(helpFrom)};
-var HELP_TITLES={draw:["抽三根","老根、嫩根、普通根，三根各有各的脾气"],treat:["沤根儿","两次机会，第三根不处理"],race:["田忌赛马","三局两胜，先派谁你说了算"]};
+var HELP_TITLES={draw:["抽三根",""],treat:["沤根儿",""],race:["田忌赛马",""]};
 document.querySelectorAll("[data-help]").forEach(function(b){
   b.onclick=function(){
     popSnd();
     var k=b.dataset.help;
     $("helpDetailTitle").textContent=HELP_TITLES[k][0];
-    $("helpDetailSub").textContent=HELP_TITLES[k][1];
+    $("helpDetailSub").textContent=HELP_TITLES[k][1];$("helpDetailSub").style.display=HELP_TITLES[k][1]?"":"none";
     document.querySelectorAll("[data-hd]").forEach(function(d){d.style.display=d.dataset.hd===k?"block":"none"});
     show("scr-help-detail");
   };
